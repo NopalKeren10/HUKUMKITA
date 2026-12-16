@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 from pypdf.errors import PdfReadError
 from pymysql.err import IntegrityError
@@ -52,6 +52,7 @@ app.add_middleware(
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
+    allow_credentials=True,
 )
 
 
@@ -849,4 +850,11 @@ def api_health():
     return {"status": "ONLINE_LOCAL", "threshold": SIMILARITY_THRESHOLD}
 
 
-app.mount("/", StaticFiles(directory=str(ROOT_DIR / "apps" / "web"), html=True), name="web")
+@app.get("/", include_in_schema=False)
+def serve_index():
+    return FileResponse(ROOT_DIR / "index.html")
+
+
+@app.get("/index.html", include_in_schema=False)
+def serve_index_html():
+    return FileResponse(ROOT_DIR / "index.html")

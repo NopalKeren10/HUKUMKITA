@@ -1478,9 +1478,11 @@
       updateThemeToggleButton();
     }
 
+    const API_BASE = (window.API_BASE_URL || "").replace(/\/$/, "");
+
     async function apiRequest(url, options = {}) {
-      const response = await fetch(url, {
-        credentials: "same-origin",
+      const response = await fetch(API_BASE + url, {
+        credentials: API_BASE ? "include" : "same-origin",
         ...options,
         headers: { "Content-Type": "application/json", ...(options.headers || {}) }
       });
